@@ -52,7 +52,20 @@
       try {
         if (content.obrazky.galeria.some(item => !item.obrazok)) throw new Error('Vyberte fotografiu pre každú položku galérie alebo prázdnu položku odstráňte.');
         const doc = new DOMParser().parseFromString(template, 'text/html');
-        doc.querySelectorAll('[data-edit-group][data-edit-key]').forEach(el => {const value = content[el.dataset.editGroup]?.[el.dataset.editKey]; if (typeof value === 'string') el.textContent = value;});
+        doc.querySelectorAll('[data-edit-group][data-edit-key]').forEach(element => {
+          const value = content[element.dataset.editGroup]?.[element.dataset.editKey];
+          if (typeof value !== 'string') return;
+          if (element.hasAttribute('data-edit-paragraphs')) {
+            const paragraphs = value.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).filter(Boolean);
+            element.replaceChildren(...paragraphs.map(text => {
+              const paragraph = doc.createElement('p');
+              paragraph.textContent = text;
+              return paragraph;
+            }));
+          } else {
+            element.textContent = value;
+          }
+        });
         const encode = async path => {
           if (path.startsWith('data:image/')) return path;
           const url = new URL(path.replace(/^\//, ''), new URL('../', location.href));

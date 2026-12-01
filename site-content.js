@@ -5,7 +5,17 @@ fetch('content/site.json', { cache: 'no-cache' }).then(response => {
 }).then(content => {
   document.querySelectorAll('[data-edit-group][data-edit-key]').forEach(element => {
     const value = content[element.dataset.editGroup]?.[element.dataset.editKey];
-    if (typeof value === 'string') element.textContent = value;
+    if (typeof value !== 'string') return;
+    if (element.hasAttribute('data-edit-paragraphs')) {
+      const paragraphs = value.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).filter(Boolean);
+      element.replaceChildren(...paragraphs.map(text => {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = text;
+        return paragraph;
+      }));
+    } else {
+      element.textContent = value;
+    }
   });
   // Keep clickable contact destinations aligned with the displayed contact details.
   const emailLink = document.querySelector('#kontakt a[href^="mailto:"]');
